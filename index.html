@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Divas 🎂</title>
+  <meta name="description" content="A beautiful birthday surprise with songs and heartfelt messages">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Floating Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Main Landing Screen -->
+  <div id="landingScreen" class="screen active">
+    <div class="landing-content">
+      <div class="birthday-cake-anim">🎂</div>
+      <h1 class="landing-title">Something <span class="highlight">Special</span> For You</h1>
+      <p class="landing-sub">A little surprise wrapped in love 🎁</p>
+      <div id="countdownDisplay" class="countdown-badge"></div>
+      <button id="startBtn" class="glow-btn" onclick="startSurprise()">
+        <span>Open Your Surprise</span>
+        <div class="btn-sparkle">✨</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Question Screen -->
+  <div id="questionScreen" class="screen">
+    <div class="question-card">
+      <div class="question-emoji">💭</div>
+      <h2 class="question-title">Am I special to you?</h2>
+      <p class="question-sub">Think carefully before you answer... 😏</p>
+      <div class="question-btns">
+        <button class="yes-btn" onclick="yesClicked()">Yes, Always 💖</button>
+        <button id="noBtn" class="no-btn" onmouseover="moveNo()" ontouchstart="moveNo()">Nope 😜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Surprise Screen -->
+  <div id="surpriseScreen" class="screen">
+
+    <!-- Header -->
+    <div class="surprise-header">
+      <div class="header-stars">⭐ ✨ 🌟 ✨ ⭐</div>
+      <h1 class="happy-bday-title">Happy Birthday<br><span class="name-highlight">Divas Patel</span> 🎂</h1>
+      <p class="tagline">"You are the most unplanned, most beautiful thing that ever happened to me 💫"</p>
+      <div class="header-stars">❤️ 🎉 🥳 🎉 ❤️</div>
+    </div>
+
+    <!-- MUSIC PLAYER -->
+    <div class="music-section">
+      <h2 class="section-label">🎵 Our Song</h2>
+      <div class="music-player">
+        <div class="player-art">
+          <div class="vinyl-disc" id="vinylDisc">
+            <div class="vinyl-inner">🎵</div>
+          </div>
+        </div>
+        <div class="player-info">
+          <div class="song-title" id="songTitle">Birthday Song 🎶</div>
+          <div class="song-artist">Just for you, with love ❤️</div>
+          <div class="progress-container">
+            <span id="currentTime">0:00</span>
+            <div class="progress-bar" id="progressBar" onclick="seekAudio(event)">
+              <div class="progress-fill" id="progressFill"></div>
+              <div class="progress-thumb" id="progressThumb"></div>
+            </div>
+            <span id="totalTime">0:00</span>
+          </div>
+          <div class="player-controls">
+            <button class="ctrl-btn" onclick="rewindAudio()" title="Rewind 10s">⏪</button>
+            <button class="play-pause-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+            <button class="ctrl-btn" onclick="forwardAudio()" title="Forward 10s">⏩</button>
+          </div>
+          <div class="volume-row">
+            <span>🔈</span>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7"
+              oninput="changeVolume(this.value)">
+            <span>🔊</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEARTFELT MESSAGES -->
+    <div class="messages-section">
+      <h2 class="section-label">💌 Words From My Heart</h2>
+      <div class="messages-grid" id="messagesGrid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- GIFT BOX SECTION -->
+    <div class="gifts-section">
+      <h2 class="section-label">🎁 Surprise Gifts</h2>
+      <div class="gifts-row">
+        <div class="gift-box" onclick="openGift(1, this)" id="gift1">
+          <div class="gift-lid">🎁</div>
+          <div class="gift-reveal hidden" id="giftMsg1">
+            <div class="gift-icon">🤗</div>
+            <p>A thousand hugs from me, even from miles away. I wish I could be there to celebrate every second of your
+              special day!</p>
+          </div>
+        </div>
+        <div class="gift-box" onclick="openGift(2, this)" id="gift2">
+          <div class="gift-lid">🎁</div>
+          <div class="gift-reveal hidden" id="giftMsg2">
+            <div class="gift-icon">💌</div>
+            <p>You are my favorite person in the entire universe. Every day feels brighter just knowing you exist in it.
+            </p>
+          </div>
+        </div>
+        <div class="gift-box" onclick="openGift(3, this)" id="gift3">
+          <div class="gift-lid">🎁</div>
+          <div class="gift-reveal hidden" id="giftMsg3">
+            <div class="gift-icon">🌟</div>
+            <p>All the very best, Mr. Divas Patel.
+              Your hard work will definitely pay off.
+              Eager to see you achieve great heights.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer-section">
+      <div class="heart-float">❤️</div>
+      <p class="footer-msg">Made with infinite something, just for you 🥰</p>
+      <button class="confetti-btn" onclick="burstConfetti()">🎉 Celebrate Again!</button>
+    </div>
+
+  </div>
+
+  <audio id="bgMusic" preload="auto">
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
