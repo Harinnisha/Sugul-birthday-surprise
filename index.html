@@ -4,13 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Happy Birthday Divas 🎂</title>
+  <title>Happy Birthday 🎂</title>
   <meta name="description" content="A beautiful birthday surprise with songs and heartfelt messages">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -22,9 +20,9 @@
   <!-- Main Landing Screen -->
   <div id="landingScreen" class="screen active">
     <div class="landing-content">
-      <div class="birthday-cake-anim">🎂</div>
+      <div class="birthday-cake-anim" id="cakeEmoji">🎂</div>
       <h1 class="landing-title">Something <span class="highlight">Special</span> For You</h1>
-      <p class="landing-sub">A little surprise wrapped in love 🎁</p>
+      <p class="landing-sub" id="landingSub">A little surprise wrapped in love 🎁</p>
       <div id="countdownDisplay" class="countdown-badge"></div>
       <button id="startBtn" class="glow-btn" onclick="startSurprise()">
         <span>Open Your Surprise</span>
@@ -52,8 +50,8 @@
     <!-- Header -->
     <div class="surprise-header">
       <div class="header-stars">⭐ ✨ 🌟 ✨ ⭐</div>
-      <h1 class="happy-bday-title">Happy Birthday<br><span class="name-highlight">Divas Patel</span> 🎂</h1>
-      <p class="tagline">"You are the most unplanned, most beautiful thing that ever happened to me 💫"</p>
+      <h1 class="happy-bday-title">Happy Birthday<br><span class="name-highlight" id="bdayName">Divas Patel</span> 🎂</h1>
+      <p class="tagline" id="bdayTagline">"You are the most unplanned, most beautiful thing that ever happened to me 💫"</p>
       <div class="header-stars">❤️ 🎉 🥳 🎉 ❤️</div>
     </div>
 
@@ -84,8 +82,7 @@
           </div>
           <div class="volume-row">
             <span>🔈</span>
-            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7"
-              oninput="changeVolume(this.value)">
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" oninput="changeVolume(this.value)">
             <span>🔊</span>
           </div>
         </div>
@@ -95,47 +92,19 @@
     <!-- HEARTFELT MESSAGES -->
     <div class="messages-section">
       <h2 class="section-label">💌 Words From My Heart</h2>
-      <div class="messages-grid" id="messagesGrid">
-        <!-- Populated by JS -->
-      </div>
+      <div class="messages-grid" id="messagesGrid"></div>
     </div>
 
     <!-- GIFT BOX SECTION -->
     <div class="gifts-section">
       <h2 class="section-label">🎁 Surprise Gifts</h2>
-      <div class="gifts-row">
-        <div class="gift-box" onclick="openGift(1, this)" id="gift1">
-          <div class="gift-lid">🎁</div>
-          <div class="gift-reveal hidden" id="giftMsg1">
-            <div class="gift-icon">🤗</div>
-            <p>A thousand hugs from me, even from miles away. I wish I could be there to celebrate every second of your
-              special day!</p>
-          </div>
-        </div>
-        <div class="gift-box" onclick="openGift(2, this)" id="gift2">
-          <div class="gift-lid">🎁</div>
-          <div class="gift-reveal hidden" id="giftMsg2">
-            <div class="gift-icon">💌</div>
-            <p>You are my favorite person in the entire universe. Every day feels brighter just knowing you exist in it.
-            </p>
-          </div>
-        </div>
-        <div class="gift-box" onclick="openGift(3, this)" id="gift3">
-          <div class="gift-lid">🎁</div>
-          <div class="gift-reveal hidden" id="giftMsg3">
-            <div class="gift-icon">🌟</div>
-            <p>All the very best, Mr. Divas Patel.
-              Your hard work will definitely pay off.
-              Eager to see you achieve great heights.</p>
-          </div>
-        </div>
-      </div>
+      <div class="gifts-row" id="giftsRow"></div>
     </div>
 
     <!-- FOOTER -->
     <div class="footer-section">
       <div class="heart-float">❤️</div>
-      <p class="footer-msg">Made with infinite something, just for you 🥰</p>
+      <p class="footer-msg" id="footerMsg">Made with infinite something, just for you 🥰</p>
       <button class="confetti-btn" onclick="burstConfetti()">🎉 Celebrate Again!</button>
     </div>
 
@@ -144,6 +113,113 @@
   <audio id="bgMusic" preload="auto">
     <source src="song.mp3" type="audio/mpeg">
   </audio>
+
+  <!-- ═══════════════════════════════════════
+       KEY PROMPT (appears after 5 cake clicks)
+       ═══════════════════════════════════════ -->
+  <div id="keyPromptOverlay" class="key-overlay">
+    <div class="key-box" id="keyBox">
+      <div class="key-icon">🔑</div>
+      <h3 class="key-title">Enter Access Key</h3>
+      <p class="key-sub">Admin access only</p>
+      <input type="password" id="keyInput" class="key-input" placeholder="••••••••" maxlength="20"
+        oninput="clearKeyError()" onkeydown="if(event.key==='Enter') checkKey()">
+      <div id="keyError" class="key-error"></div>
+      <div class="key-btns">
+        <button class="key-cancel-btn" onclick="closeKeyPrompt()">Cancel</button>
+        <button class="key-submit-btn" onclick="checkKey()">Unlock →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ADMIN PANEL (Hidden — 5 cake clicks)
+       ═══════════════════════════════════════ -->
+  <div id="adminOverlay" class="admin-overlay">
+    <div class="admin-panel">
+
+      <div class="admin-header">
+        <div class="admin-logo">🔐 Admin Panel</div>
+        <button class="admin-close-btn" onclick="closeAdmin()">✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="atab active" id="tab-btn-general" onclick="switchTab(this,'general')">⚙️ General</button>
+        <button class="atab" id="tab-btn-messages" onclick="switchTab(this,'messages')">💌 Messages</button>
+        <button class="atab" id="tab-btn-gifts" onclick="switchTab(this,'gifts')">🎁 Gifts</button>
+      </div>
+
+      <div class="admin-content">
+
+        <!-- General Tab -->
+        <div id="atab-general" class="atab-content active">
+          <div class="admin-field">
+            <label>🎂 Birthday Person's Name</label>
+            <input type="text" id="a-name" placeholder="e.g. Divas Patel">
+          </div>
+          <div class="admin-field">
+            <label>🎁 Landing Subtitle</label>
+            <input type="text" id="a-landing-sub">
+          </div>
+          <div class="admin-field">
+            <label>💬 Tagline / Quote</label>
+            <textarea id="a-tagline" rows="3"></textarea>
+          </div>
+          <div class="admin-field">
+            <label>📅 Countdown Date (e.g. April 1, 2026)</label>
+            <input type="text" id="a-date">
+          </div>
+          <div class="admin-field">
+            <label>🎵 Song Title</label>
+            <input type="text" id="a-song-title">
+          </div>
+          <div class="admin-field">
+            <label>❤️ Footer Message</label>
+            <input type="text" id="a-footer-msg">
+          </div>
+
+          <!-- MP3 Upload -->
+          <div class="admin-field">
+            <label>🎵 Upload Song (MP3)</label>
+            <div class="song-upload-wrap">
+              <input type="file" id="a-song-file" accept="audio/*" style="display:none"
+                onchange="handleSongUpload(this.files[0])">
+              <div class="song-upload-box" onclick="document.getElementById('a-song-file').click()">
+                <span class="sup-icon">🎵</span>
+                <span id="songUploadStatus">Click to upload MP3 file</span>
+              </div>
+              <button class="song-remove-btn" id="songRemoveBtn" onclick="removeSong()" style="display:none">🗑 Remove</button>
+            </div>
+          </div>
+
+          <!-- Colour Themes -->
+          <div class="admin-field">
+            <label>🎨 Colour Theme</label>
+            <div class="theme-grid" id="themeGrid"><!-- generated by JS --></div>
+          </div>
+
+        </div>
+
+        <!-- Messages Tab -->
+        <div id="atab-messages" class="atab-content">
+          <div id="admin-messages-list"></div>
+        </div>
+
+        <!-- Gifts Tab -->
+        <div id="atab-gifts" class="atab-content">
+          <div id="admin-gifts-list"></div>
+        </div>
+
+      </div>
+
+      <div class="admin-actions">
+        <button class="admin-reset-btn" onclick="resetAdminData()">🔄 Reset Default</button>
+        <button class="admin-save-btn" onclick="saveAdminData()">💾 Save Changes</button>
+      </div>
+      <div id="adminSaveMsg" class="admin-save-msg">✅ Saved! Page updated.</div>
+
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>
