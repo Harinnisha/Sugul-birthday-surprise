@@ -4,59 +4,18 @@
 
 // ── Default Site Data ─────────────────────────
 const defaultSiteData = {
-  name: "Divas Patel",
+  name: "meri jaan",
   landingSub: "A little surprise wrapped in love 🎁",
   tagline: '"You are the most unplanned, most beautiful thing that ever happened to me 💫"',
-  countdownDate: "April 1, 2026",
-  songTitle: "Birthday Song 🎶",
+  countdownDate: "July 2, 2026",
+  songTitle: "Ennavale ❤️",
   footerMsg: "Made with infinite something, just for you 🥰",
-  messages: [
-    {
-      icon: "💗",
-      title: "My Favorite Story",
-      text: "Waiting to see you has become something I actually enjoy. It's not about anything special, just the comfort of knowing I'll get to meet you. Somehow even the waiting feels calm and nice, and that itself makes the moment better.."
-    },
-    {
-      icon: "☕",
-      title: "Mornings Feel Different",
-      text: "I don't know when it started, but mornings feel better these days. Maybe it's your good morning texts or the random reels you share. It's just a small thing, but it somehow makes the day start on a good note.."
-    },
-    {
-      icon: "🎵",
-      title: "Our Own Frequency",
-      text: "We have a rhythm all our own — like a song only we can hear, playing softly in the background of every memory we've made together."
-    },
-    {
-      icon: "🌊",
-      title: "Depth I Didn't Know",
-      text: "You are different in a way I can't really explain. It's the kind of comfort I've never felt before, and that's what makes it special."
-    },
-    {
-      icon: "🕯️",
-      title: "In The Quiet Moments",
-      text: "You, even from a distance, feel close in a way that's hard to explain. We haven't met, but it doesn't feel empty. Maybe one day we'll explore the world together. I just hope you stay with me through."
-    },
-    {
-      icon: "🧳",
-      title: "Explore with meeee",
-      text: "After job confirm, no excuses 😏 Pondy la start pannuvom… Switzerland la finish pannuvom. Unaku okay na, polam!."
-    }
-  ],
-  gifts: [
-    {
-      icon: "🤗",
-      text: "A thousand hugs from me, even from miles away. I wish I could be there to celebrate every second of your special day!"
-    },
-    {
-      icon: "💌",
-      text: "You are my favorite person in the entire universe. Every day feels brighter just knowing you exist in it."
-    },
-    {
-      icon: "🌟",
-      text: "All the very best! Your hard work will definitely pay off. Eager to see you achieve great heights."
-    }
-  ]
+  messages: [],
+  gifts: []
 };
+
+// Password for front gate (change as needed)
+const SITE_PASSWORD = '2302';
 
 // ── Load Site Data from localStorage ──────────
 let siteData = loadSiteData();
@@ -66,6 +25,9 @@ function loadSiteData() {
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
+      if (parsed.name === "Divas Patel" || parsed.name === "Meri Jaan") {
+        parsed.name = defaultSiteData.name;
+      }
       return {
         ...JSON.parse(JSON.stringify(defaultSiteData)),
         ...parsed,
@@ -90,7 +52,8 @@ function applySiteData() {
 // ── Floating Particles ────────────────────────
 function createParticles() {
   const container = document.getElementById('particles');
-  const emojis = ['🌸', '✨', '⭐', '🎈', '💫', '🎊', '💕', '🌟'];
+  if (!container) return;
+  const emojis = ['💖', '✨', '⭐', '💕', '❤️', '💫', '🌟', '💝'];
   for (let i = 0; i < 22; i++) {
     const p = document.createElement('div');
     p.className = 'particle';
@@ -111,10 +74,21 @@ function createParticles() {
 // ── Countdown ─────────────────────────────────
 function startCountdown() {
   const el = document.getElementById('countdownDisplay');
+  if (!el) return;
   const tick = () => {
     const birthday = new Date(siteData.countdownDate + " 00:00:00").getTime();
     const diff = birthday - new Date().getTime();
-    if (diff <= 0) { el.textContent = "🎂 It's Their Day! Celebrate!"; return; }
+    if (diff <= 0) {
+      el.textContent = "🎂 It's Your Day! ❤️";
+      // Auto transition to question if currently on landing screen
+      const currentScreen = document.querySelector('.screen.active');
+      if (currentScreen && currentScreen.id === 'landingScreen') {
+        setTimeout(() => {
+          showScreen('questionScreen');
+        }, 1500);
+      }
+      return;
+    }
     const d = Math.floor(diff / 86400000);
     const h = Math.floor((diff % 86400000) / 3600000);
     const m = Math.floor((diff % 3600000) / 60000);
@@ -132,22 +106,224 @@ function showScreen(id) {
     s.style.display = 'none';
   });
   const screen = document.getElementById(id);
+  if (!screen) return;
   screen.style.display = 'flex';
   requestAnimationFrame(() => screen.classList.add('active'));
 }
 
+// Check password entered on the password screen
+function checkPassword() {
+  const input = document.getElementById('entryPassword');
+  const err = document.getElementById('passwordError');
+  if (!input) return;
+  const val = input.value.trim();
+  if (val === SITE_PASSWORD) {
+    err.textContent = '';
+    showScreen('landingScreen');
+    // Start countdown only after unlock
+    startCountdown();
+  } else {
+    err.textContent = '❌ Wrong code — try again.';
+    input.value = '';
+    input.focus();
+    const box = input.parentElement;
+    if (box) {
+      box.classList.add('shake');
+      setTimeout(() => box.classList.remove('shake'), 500);
+    }
+  }
+}
+
+let keypadAudioCtx = null;
+
+function playKeySound() {
+  try {
+    if (!window.AudioContext && !window.webkitAudioContext) return;
+    if (!keypadAudioCtx) {
+      keypadAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const now = keypadAudioCtx.currentTime;
+    const osc = keypadAudioCtx.createOscillator();
+    const gain = keypadAudioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = 420;
+    osc.connect(gain);
+    gain.connect(keypadAudioCtx.destination);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  } catch (e) {
+    // Ignore if audio cannot start
+  }
+}
+
+function showKeyMagic(btnEl) {
+  if (!btnEl) return;
+  const sparkle = document.createElement('div');
+  sparkle.className = 'magic-sparkle';
+  btnEl.appendChild(sparkle);
+  sparkle.addEventListener('animationend', () => sparkle.remove());
+}
+
+// ── Numeric keypad handlers for password screen ─────────────────
+function keypadPress(digit, btnEl) {
+  playKeySound();
+  if (btnEl) showKeyMagic(btnEl);
+  const input = document.getElementById('entryPassword');
+  if (!input) return;
+  // animate button press if element passed
+  if (btnEl) {
+    btnEl.classList.add('pressed');
+    setTimeout(() => btnEl.classList.remove('pressed'), 120);
+  }
+  if (input.value.length >= 4) return;
+  input.value = (input.value + digit).slice(0, 4);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  // Auto-check when 4 digits entered
+  if (input.value.length === 4) {
+    setTimeout(checkPassword, 200);
+  }
+}
+
+function keypadBackspace(btnEl) {
+  playKeySound();
+  if (btnEl) showKeyMagic(btnEl);
+  const input = document.getElementById('entryPassword');
+  if (!input) return;
+  if (btnEl) {
+    btnEl.classList.add('pressed');
+    setTimeout(() => btnEl.classList.remove('pressed'), 120);
+  }
+  input.value = input.value.slice(0, -1);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+}
+
+function keypadClear(btnEl) {
+  playKeySound();
+  if (btnEl) showKeyMagic(btnEl);
+  const input = document.getElementById('entryPassword');
+  if (!input) return;
+  if (btnEl) {
+    btnEl.classList.add('pressed');
+    setTimeout(() => btnEl.classList.remove('pressed'), 120);
+  }
+  input.value = '';
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus();
+}
+
 function startSurprise() { showScreen('questionScreen'); }
 
-// ── No Button Dance ───────────────────────────
+// ── No Button Dance & Proximity ────────────────
 function moveNo() {
   const btn = document.getElementById('noBtn');
+  if (!btn) return;
   const maxX = window.innerWidth - 120;
   const maxY = window.innerHeight - 60;
   btn.style.position = 'fixed';
-  btn.style.transition = 'top 0.25s, left 0.25s';
   btn.style.top = Math.min(Math.max(Math.random() * maxY, 20), maxY) + 'px';
   btn.style.left = Math.min(Math.max(Math.random() * maxX, 20), maxX) + 'px';
   btn.style.zIndex = '9999';
+}
+
+// Proximity detection for Desktop users
+document.addEventListener('mousemove', (e) => {
+  const noBtn = document.getElementById('noBtn');
+  const questionScreen = document.getElementById('questionScreen');
+  if (!noBtn || !questionScreen || !questionScreen.classList.contains('active')) return;
+  
+  const rect = noBtn.getBoundingClientRect();
+  const btnX = rect.left + rect.width / 2;
+  const btnY = rect.top + rect.height / 2;
+  
+  const distX = e.clientX - btnX;
+  const distY = e.clientY - btnY;
+  const distance = Math.hypot(distX, distY);
+  
+  if (distance < 95) { // If cursor is closer than 95px, make it run away!
+    moveNo();
+  }
+});
+
+// ── Course Clicked (Of Course) ─────────────────
+function courseClicked() {
+  // Burst cute hearts
+  burstHearts();
+  
+  // Hide buttons row
+  const row = document.getElementById('qBtnsRow');
+  if (row) row.style.display = 'none';
+  
+  // Show glowing Start the Surprise button
+  const reveal = document.getElementById('revealSuccess');
+  if (reveal) reveal.style.display = 'block';
+  
+  // Pulse the question emoji / heart
+  const heart = document.getElementById('questionHeart');
+  if (heart) {
+    heart.textContent = '🥰❤️';
+    heart.style.animation = 'none';
+    void heart.offsetWidth; // Reflow
+    heart.style.animation = 'pulse 0.4s ease infinite alternate';
+  }
+}
+
+// ── Burst Heart Particles Animation ────────────
+function burstHearts() {
+  const colors = ['#ff6b9d', '#ff4e8a', '#ffb3c1', '#ff8da1', '#ffd700', '#ffffff'];
+  const card = document.querySelector('.question-card');
+  let cx = window.innerWidth / 2;
+  let cy = window.innerHeight / 2;
+  if (card) {
+    const rect = card.getBoundingClientRect();
+    cx = rect.left + rect.width / 2;
+    cy = rect.top + rect.height / 2;
+  }
+  
+  for (let i = 0; i < 45; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const size = Math.random() * 20 + 15;
+    p.style.cssText = `
+      left: ${cx}px;
+      top: ${cy}px;
+      font-size: ${size}px;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      color: ${colors[Math.floor(Math.random() * colors.length)]};
+    `;
+    p.innerHTML = Math.random() > 0.4 ? '❤️' : (Math.random() > 0.5 ? '💖' : '💕');
+    
+    const angle = Math.random() * Math.PI * 2;
+    const velocity = Math.random() * 180 + 80;
+    const vx = Math.cos(angle) * velocity;
+    const vy = Math.sin(angle) * velocity;
+    
+    document.body.appendChild(p);
+    
+    let startTime = null;
+    const duration = Math.random() * 1200 + 1000;
+    
+    function animateHeart(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const progress = (timestamp - startTime) / duration;
+      if (progress < 1) {
+        const x = cx + vx * progress;
+        const y = cy + vy * progress + 200 * progress * progress; // add gravity curve
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        p.style.opacity = 1 - progress;
+        p.style.transform = `rotate(${progress * 360}deg) scale(${1.2 - progress})`;
+        requestAnimationFrame(animateHeart);
+      } else {
+        p.remove();
+      }
+    }
+    requestAnimationFrame(animateHeart);
+  }
 }
 
 // ── Yes Clicked ───────────────────────────────
@@ -156,19 +332,31 @@ function yesClicked() {
   buildMessages();
   buildGifts();
   burstConfetti();
+
+  // Show floating music pill
+  setTimeout(() => {
+    const pill = document.getElementById('musicPill');
+    if (pill) pill.classList.add('visible');
+  }, 800);
+
+  // Auto-play background music
   setTimeout(() => {
     const audio = document.getElementById('bgMusic');
-    audio.volume = parseFloat(document.getElementById('volumeSlider').value);
-    audio.play().then(() => {
-      document.getElementById('playPauseBtn').textContent = '⏸';
-      document.getElementById('vinylDisc').classList.add('spinning');
-    }).catch(() => { });
-  }, 600);
+    const slider = document.getElementById('volumeSlider');
+    if (audio) {
+      audio.volume = slider ? parseFloat(slider.value) : 0.7;
+      audio.play().then(() => {
+        const btn = document.getElementById('pillPlayBtn');
+        if (btn) btn.textContent = '⏸';
+      }).catch(() => { });
+    }
+  }, 1000);
 }
 
 // ── Build Message Cards ───────────────────────
 function buildMessages() {
   const grid = document.getElementById('messagesGrid');
+  if (!grid) return;
   grid.innerHTML = '';
   siteData.messages.forEach((m, i) => {
     const card = document.createElement('div');
@@ -186,6 +374,7 @@ function buildMessages() {
 // ── Build Gift Boxes (dynamic) ────────────────
 function buildGifts() {
   const row = document.getElementById('giftsRow');
+  if (!row) return;
   row.innerHTML = '';
   siteData.gifts.forEach((g, i) => {
     const num = i + 1;
@@ -264,50 +453,90 @@ function burstConfetti() {
   }
 }
 
+// ── Slide Navigation ────────────────────────────────
+let currentSlide = 0;
+const slideIds = ['slideGreeting', 'slideMap', 'slideLetter'];
+
+function goToSlide(index) {
+  if (index < 0 || index >= slideIds.length) return;
+  currentSlide = index;
+  document.querySelectorAll('.surprise-slide').forEach(s => s.classList.remove('active'));
+  const slide = document.getElementById(slideIds[index]);
+  if (slide) {
+    slide.classList.remove('active');
+    void slide.offsetWidth;
+    slide.classList.add('active');
+  }
+  document.querySelectorAll('.progress-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === index);
+  });
+  // If we navigate to the letter slide, trigger letter animation
+  if (index === 2) {
+    animateLetterIn();
+  }
+}
+
+function nextSlide() { goToSlide(currentSlide + 1); }
+function prevSlide() { goToSlide(currentSlide - 1); }
+
+// ── Letter Animation ───────────────────────────────
+let letterAnimated = false;
+function animateLetterIn() {
+  if (letterAnimated) return;
+  letterAnimated = true;
+  const paper = document.getElementById('letterPaper');
+  const body = document.getElementById('letterBody');
+  const forever = document.getElementById('foreverSection');
+  if (paper) paper.classList.add('visible');
+  if (body) {
+    const paragraphs = body.querySelectorAll('p');
+    paragraphs.forEach((p, i) => {
+      p.style.opacity = '0';
+      p.style.transform = 'translateY(15px)';
+      setTimeout(() => {
+        p.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+        p.style.opacity = '1';
+        p.style.transform = 'translateY(0)';
+      }, 600 + i * 700);
+    });
+    // Show forever section after all paragraphs
+    if (forever) {
+      setTimeout(() => {
+        forever.classList.add('visible');
+      }, 600 + paragraphs.length * 700 + 500);
+    }
+  }
+}
+
 // ── Audio Player ──────────────────────────────
 let audio;
 
 function initAudio() {
   audio = document.getElementById('bgMusic');
-  audio.addEventListener('timeupdate', () => {
-    if (!audio.duration) return;
-    const pct = (audio.currentTime / audio.duration) * 100;
-    document.getElementById('progressFill').style.width = pct + '%';
-    document.getElementById('currentTime').textContent = formatTime(audio.currentTime);
-  });
-  audio.addEventListener('loadedmetadata', () => {
-    document.getElementById('totalTime').textContent = formatTime(audio.duration);
-  });
   audio.addEventListener('ended', () => {
-    document.getElementById('playPauseBtn').textContent = '▶';
-    document.getElementById('vinylDisc').classList.remove('spinning');
+    const btn = document.getElementById('pillPlayBtn');
+    if (btn) btn.textContent = '▶';
   });
 }
 
 function togglePlay() {
+  if (!audio) initAudio();
   if (!audio) return;
   if (audio.paused) {
-    audio.play();
-    document.getElementById('playPauseBtn').textContent = '⏸';
-    document.getElementById('vinylDisc').classList.add('spinning');
+    audio.play().then(() => {
+      const btn = document.getElementById('pillPlayBtn');
+      if (btn) btn.textContent = '⏸';
+    }).catch(() => {});
   } else {
     audio.pause();
-    document.getElementById('playPauseBtn').textContent = '▶';
-    document.getElementById('vinylDisc').classList.remove('spinning');
+    const btn = document.getElementById('pillPlayBtn');
+    if (btn) btn.textContent = '▶';
   }
 }
 
+function changeVolume(val) { if (audio) audio.volume = parseFloat(val); }
 function rewindAudio() { if (audio) audio.currentTime = Math.max(0, audio.currentTime - 10); }
 function forwardAudio() { if (audio) audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10); }
-function changeVolume(val) { if (audio) audio.volume = parseFloat(val); }
-
-function seekAudio(e) {
-  if (!audio || !audio.duration) return;
-  const bar = document.getElementById('progressBar');
-  const rect = bar.getBoundingClientRect();
-  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-  audio.currentTime = pct * audio.duration;
-}
 
 function formatTime(sec) {
   if (isNaN(sec)) return '0:00';
@@ -327,6 +556,7 @@ const ADMIN_KEY = '25032007';
 // ══════════════════════════════════════════════
 
 const themes = [
+  { id: 'romantic-pink-gold', name: 'Romantic Pink & Gold', emoji: '💖', swatch: ['#ff6b9d','#dfba6b'], bg: 'linear-gradient(135deg, #fff0f3 0%, #ffe3e8 45%, #fff9e6 75%, #ffe6f0 100%)', vars: { '--pink':'#ff6b9d','--rose':'#ff4e8a','--purple':'#f4d35e','--violet':'#dfba6b','--gold':'#d4af37','--cream':'#fff0f3','--dark':'#4a1c28','--glass-bg':'rgba(255,255,255,0.7)','--glass-border':'rgba(255,255,255,0.85)','--text-color':'#4a1c28','--sub-text-color':'rgba(74,28,40,0.75)' } },
   { id: 'purple-dream',    name: 'Purple Dream',    emoji: '💜', swatch: ['#ff6b9d','#c44dff'], bg: 'linear-gradient(135deg,#1a0a2e 0%,#2d1b5e 35%,#4a1942 65%,#1a0a2e 100%)', vars: { '--pink':'#ff6b9d','--rose':'#ff4e8a','--purple':'#c44dff','--violet':'#7c3aed','--gold':'#ffd700' } },
   { id: 'ocean-blue',      name: 'Ocean Blue',      emoji: '🌊', swatch: ['#00cfff','#0066ff'], bg: 'linear-gradient(135deg,#001830 0%,#002f5c 35%,#001540 65%,#001830 100%)', vars: { '--pink':'#00cfff','--rose':'#009fcc','--purple':'#0066ff','--violet':'#0044bb','--gold':'#00ffe0' } },
   { id: 'sunset-orange',   name: 'Sunset Orange',   emoji: '🌅', swatch: ['#ff7043','#ff9800'], bg: 'linear-gradient(135deg,#1a0800 0%,#3d1200 35%,#5c1500 65%,#1a0800 100%)', vars: { '--pink':'#ff7043','--rose':'#ff5722','--purple':'#ff9800','--violet':'#e65100','--gold':'#ffcc02' } },
@@ -341,12 +571,18 @@ const themes = [
   { id: 'royal-blue',      name: 'Royal Blue',      emoji: '💙', swatch: ['#448aff','#651fff'], bg: 'linear-gradient(135deg,#00051a 0%,#000d38 35%,#000828 65%,#00051a 100%)', vars: { '--pink':'#448aff','--rose':'#2962ff','--purple':'#651fff','--violet':'#304ffe','--gold':'#69b3ff' } }
 ];
 
-let currentThemeId = localStorage.getItem('birthdayTheme') || 'purple-dream';
+let currentThemeId = localStorage.getItem('birthdayTheme') || 'romantic-pink-gold';
 
 function applyTheme(themeId) {
   const theme = themes.find(t => t.id === themeId) || themes[0];
   currentThemeId = theme.id;
   const root = document.documentElement;
+  // Reset standard variables to their defaults before applying theme vars
+  root.style.setProperty('--text-color', '#ffffff');
+  root.style.setProperty('--sub-text-color', 'rgba(255,255,255,0.75)');
+  root.style.setProperty('--glass-bg', 'rgba(255,255,255,0.08)');
+  root.style.setProperty('--glass-border', 'rgba(255,255,255,0.18)');
+  
   Object.entries(theme.vars).forEach(([k, v]) => root.style.setProperty(k, v));
   document.body.style.backgroundImage = theme.bg;
   localStorage.setItem('birthdayTheme', themeId);
@@ -627,21 +863,35 @@ function resetAdminData() {
 // ── Init ──────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
   createParticles();
-  startCountdown();
   initAudio();
   loadSavedTheme();   // Apply saved colour theme
   loadSavedSong();    // Apply saved song if any
   applySiteData();
-  showScreen('landingScreen');
+  // Show password gate first; countdown will start after correct code
+  showScreen('passwordScreen');
+
+  // Make entry behave like a 4-digit keypad input and auto-submit
+  const entry = document.getElementById('entryPassword');
+  if (entry) {
+    entry.addEventListener('input', (e) => {
+      const el = e.target;
+      // allow only digits & max 4
+      el.value = el.value.replace(/[^0-9]/g, '').slice(0, 4);
+      if (el.value.length === 4) setTimeout(checkPassword, 200);
+    });
+  }
 
   // Secret cake trigger
   const cake = document.getElementById('cakeEmoji');
   if (cake) cake.addEventListener('click', handleCakeClick);
 
   // Close admin when clicking outside panel
-  document.getElementById('adminOverlay').addEventListener('click', function (e) {
-    if (e.target === this) closeAdmin();
-  });
+  const adminOverlay = document.getElementById('adminOverlay');
+  if (adminOverlay) {
+    adminOverlay.addEventListener('click', function (e) {
+      if (e.target === this) closeAdmin();
+    });
+  }
 
   // ESC key closes admin
   document.addEventListener('keydown', (e) => {

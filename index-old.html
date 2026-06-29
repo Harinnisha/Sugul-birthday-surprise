@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday 🎂</title>
+  <meta name="description" content="A beautiful birthday surprise with songs and heartfelt messages">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Dancing+Script:wght@600;700&family=Pacifico&family=Great+Vibes&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- PASSWORD GATE SCREEN (appears before landing) -->
+  <div id="passwordScreen" class="screen">
+    <div class="password-box">
+      <h2>OUR CODE</h2>
+      <p class="pw-sub">Please enter OUR CODE to view the surprise</p>
+      <input id="entryPassword" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="Enter OUR CODE" maxlength="4" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') checkPassword()">
+      <div id="passwordError" class="pw-error"></div>
+
+      <div id="numPad" class="num-pad" aria-label="Numeric keypad">
+        <button class="num-btn" onclick="keypadPress('1', this)">1</button>
+        <button class="num-btn" onclick="keypadPress('2', this)">2</button>
+        <button class="num-btn" onclick="keypadPress('3', this)">3</button>
+        <button class="num-btn" onclick="keypadPress('4', this)">4</button>
+        <button class="num-btn" onclick="keypadPress('5', this)">5</button>
+        <button class="num-btn" onclick="keypadPress('6', this)">6</button>
+        <button class="num-btn" onclick="keypadPress('7', this)">7</button>
+        <button class="num-btn" onclick="keypadPress('8', this)">8</button>
+        <button class="num-btn" onclick="keypadPress('9', this)">9</button>
+        <button class="num-btn action" onclick="keypadClear(this)">Clear</button>
+        <button class="num-btn" onclick="keypadPress('0', this)">0</button>
+        <button class="num-btn action" onclick="keypadBackspace(this)">⌫</button>
+      </div>
+
+      <div class="pw-actions">
+        <button class="glow-btn" onclick="checkPassword()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Main Landing Screen -->
+  <div id="landingScreen" class="screen active">
+    <div class="landing-content">
+      <div class="birthday-cake-anim" id="cakeEmoji" style="cursor: pointer;">💖</div>
+      <h1 class="landing-title">Countdown to <span class="highlight">Your Day</span></h1>
+      <div id="countdownDisplay" class="countdown-badge">
+        <!-- Live countdown will go here -->
+      </div>
+      <p class="countdown-wait-text">The wait is almost over... ❤️</p>
+      <button id="startBtn" class="glow-btn romantic-btn" onclick="startSurprise()">
+        <span>Open Your Surprise ✨</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Question Screen -->
+  <div id="questionScreen" class="screen">
+    <div class="question-card">
+      <div class="proposal-illustration-container">
+        <img id="proposalImg" src="anime_bouquet.png" alt="Boy giving bouquet to girl" class="proposal-img">
+      </div>
+      <h2 class="question-title">Will you be my forever?</h2>
+      <div class="question-btns" id="qBtnsRow">
+        <button class="yes-btn" onclick="courseClicked()">❤️ Yes</button>
+        <button class="yes-btn of-course-btn" onclick="courseClicked()">🥹 Of Course</button>
+      </div>
+      <div id="revealSuccess" class="reveal-success" style="display: none;">
+        <h2 class="success-msg">I knew it. ❤️</h2>
+        <button class="glow-btn start-surprise-btn" onclick="yesClicked()">
+          <span>Start the Surprise ✨</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Surprise Screen -->
+  <div id="surpriseScreen" class="screen">
+
+    <!-- Progress Indicator Dots -->
+    <div class="slides-progress" id="slidesProgress">
+      <span class="progress-dot active" onclick="goToSlide(0)"></span>
+      <span class="progress-dot" onclick="goToSlide(1)"></span>
+      <span class="progress-dot" onclick="goToSlide(2)"></span>
+    </div>
+
+    <!-- Slides Wrapper -->
+    <div class="slides-container">
+      
+      <!-- SLIDE 1: Birthday Greeting -->
+      <div class="surprise-slide active" id="slideGreeting">
+        <!-- Header -->
+        <div class="surprise-header">
+          <div class="header-stars">⭐ ✨ 🌟 ✨ ⭐</div>
+          <h1 class="happy-bday-title">Happy Birthday<br><span class="name-highlight" id="bdayName">meri jaan</span> 🎂</h1>
+          <p class="tagline" id="bdayTagline">"You are the most unplanned, most beautiful thing that ever happened to me 💫"</p>
+          <div class="header-stars">❤️ 🎉 🥳 🎉 ❤️</div>
+        </div>
+
+        <!-- COUPLE PHOTO HERO -->
+        <div class="couple-hero">
+          <div class="couple-photo-frame">
+            <img src="couple.jpg" alt="Us ❤️" class="couple-photo-img">
+            <div class="couple-photo-glow"></div>
+            <div class="couple-hearts">
+              <span class="ch ch1">💖</span>
+              <span class="ch ch2">✨</span>
+              <span class="ch ch3">💗</span>
+              <span class="ch ch4">🌟</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="slide-nav-btn next-btn" onclick="nextSlide()">
+          <span>See Our Distance 🗺️ →</span>
+        </button>
+      </div>
+
+      <!-- SLIDE 2: Long Distance Map -->
+      <div class="surprise-slide" id="slideMap">
+        <h2 class="slide-title">🗺️ Two Places, One Heart</h2>
+        
+        <div class="map-wrapper">
+          <div class="map-image-container">
+            <img src="distance.jpg" alt="China to Tamil Nadu ❤️" class="map-img">
+            <!-- Overlays -->
+            <div class="map-overlay boy-label">
+              <div class="location-name">China 🇨🇳</div>
+              <div class="speech-bubble">Thinking of you... 💭</div>
+            </div>
+            <div class="map-overlay girl-label">
+              <div class="location-name">Tamil Nadu 🇮🇳</div>
+              <div class="speech-bubble">Missing you... 🥺</div>
+            </div>
+            <div class="map-overlay middle-quote">
+              <div class="quote-text">Distance means so little when someone means so much ❤️</div>
+              <div class="quote-subtext">Different places, one heart ❤️</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-nav-row">
+          <button class="slide-nav-btn prev-btn" onclick="prevSlide()">← Back</button>
+          <button class="slide-nav-btn next-btn" onclick="nextSlide()">
+            <span>Read My Letter 💌 →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SLIDE 3: Heartfelt Letter -->
+      <div class="surprise-slide" id="slideLetter">
+        <h2 class="slide-title">💌 A Letter from My Heart</h2>
+        
+        <div class="letter-scroll-container">
+          <div class="letter-scroll-paper" id="letterPaper">
+            <div class="letter-header-deco">💖 ✨ 💖</div>
+            <h3 class="letter-greeting">Dear Madam jiiiii,</h3>
+            <div class="letter-body" id="letterBody">
+              <p>En birthday annaiku nee potta efforts aprm nee pesuna call la therinchu nee ena evvlo love pannirukane enaku oru hint kuduthurukalam naanum enalaa mudicha alavuku ethavathu pannirupe 😅</p>
+              <p>Serii vidu atha itha solli enakum butterfly moments ah vara vachitaaa 🫶🏽😁</p>
+              <p>Sujiiiii itha naa sollakoodathu irrunthaalum solre 😅 ena nee romba special ah feel panna vachitaa. Enaku ipd oru love kedaikum ne naa nenachiikooda paakala athum romba pakkathulaaye irrunthurukaa</p>
+              <p class="letter-highlight">"You are the best gift I have ever gotten ♥️"</p>
+              <p>Enaku ipoo ena feel aaguthune intha wish la full ah solla mudiyaathu athaan oru song mention pannure 😵‍💫</p>
+              <p class="letter-song-mention">🎵 "Ennavale adi ennavale" from Kadhalan ♥️</p>
+            </div>
+            <div class="letter-closing">
+              <p class="letter-sign">Forever yours,</p>
+              <p class="letter-sign-heart">❤️</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Forever With You Section -->
+        <div class="forever-section" id="foreverSection">
+          <div class="forever-hearts">💖 💕 💖</div>
+          <h2 class="forever-title">Forever with you</h2>
+          <p class="forever-sub">like the stars that never stop shining ✨</p>
+          <div class="forever-hearts">🌙 ⭐ 🌙</div>
+        </div>
+
+        <div class="slide-nav-row">
+          <button class="slide-nav-btn prev-btn" onclick="prevSlide()">← Back</button>
+          <button class="confetti-btn" onclick="burstConfetti()">🎉 Celebrate Again!</button>
+        </div>
+      </div>
+
+    </div><!-- end slides-container -->
+  </div>
+
+  <audio id="bgMusic" preload="auto" loop>
+    <source src="song.mp3" type="audio/mpeg">
+    <source src="https://www.chosic.com/wp-content/uploads/2021/04/Happy-Birthday-to-You-Instrumental.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Floating Music Pill -->
+  <div class="music-pill" id="musicPill">
+    <span class="music-note-anim" id="musicNoteIcon">🎵</span>
+    <button class="pill-play-btn" id="pillPlayBtn" onclick="togglePlay()" title="Play/Pause">▶</button>
+    <input type="range" class="pill-volume" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" oninput="changeVolume(this.value)" title="Volume">
+    <span class="pill-label">Ennavale ❤️</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       KEY PROMPT (appears after 5 cake clicks)
+       ═══════════════════════════════════════ -->
+  <div id="keyPromptOverlay" class="key-overlay">
+    <div class="key-box" id="keyBox">
+      <div class="key-icon">🔑</div>
+      <h3 class="key-title">Enter Access Key</h3>
+      <p class="key-sub">Admin access only</p>
+      <input type="password" id="keyInput" class="key-input" placeholder="••••••••" maxlength="20"
+        oninput="clearKeyError()" onkeydown="if(event.key==='Enter') checkKey()">
+      <div id="keyError" class="key-error"></div>
+      <div class="key-btns">
+        <button class="key-cancel-btn" onclick="closeKeyPrompt()">Cancel</button>
+        <button class="key-submit-btn" onclick="checkKey()">Unlock →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ADMIN PANEL (Hidden — 5 cake clicks)
+       ═══════════════════════════════════════ -->
+  <div id="adminOverlay" class="admin-overlay">
+    <div class="admin-panel">
+
+      <div class="admin-header">
+        <div class="admin-logo">🔐 Admin Panel</div>
+        <button class="admin-close-btn" onclick="closeAdmin()">✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="atab active" id="tab-btn-general" onclick="switchTab(this,'general')">⚙️ General</button>
+        <button class="atab" id="tab-btn-messages" onclick="switchTab(this,'messages')" style="display:none;">💌 Messages</button>
+        <button class="atab" id="tab-btn-gifts" onclick="switchTab(this,'gifts')" style="display:none;">🎁 Gifts</button>
+      </div>
+
+      <div class="admin-content">
+
+        <!-- General Tab -->
+        <div id="atab-general" class="atab-content active">
+          <div class="admin-field">
+            <label>🎂 Birthday Person's Name</label>
+            <input type="text" id="a-name" placeholder="e.g. Divas Patel">
+          </div>
+          <div class="admin-field">
+            <label>🎁 Landing Subtitle</label>
+            <input type="text" id="a-landing-sub">
+          </div>
+          <div class="admin-field">
+            <label>💬 Tagline / Quote</label>
+            <textarea id="a-tagline" rows="3"></textarea>
+          </div>
+          <div class="admin-field">
+            <label>📅 Countdown Date (e.g. April 1, 2026)</label>
+            <input type="text" id="a-date">
+          </div>
+          <div class="admin-field">
+            <label>🎵 Song Title</label>
+            <input type="text" id="a-song-title">
+          </div>
+          <div class="admin-field">
+            <label>❤️ Footer Message</label>
+            <input type="text" id="a-footer-msg">
+          </div>
+
+          <!-- MP3 Upload -->
+          <div class="admin-field">
+            <label>🎵 Upload Song (MP3)</label>
+            <div class="song-upload-wrap">
+              <input type="file" id="a-song-file" accept="audio/*" style="display:none"
+                onchange="handleSongUpload(this.files[0])">
+              <div class="song-upload-box" onclick="document.getElementById('a-song-file').click()">
+                <span class="sup-icon">🎵</span>
+                <span id="songUploadStatus">Click to upload MP3 file</span>
+              </div>
+              <button class="song-remove-btn" id="songRemoveBtn" onclick="removeSong()" style="display:none">🗑 Remove</button>
+            </div>
+          </div>
+
+          <!-- Colour Themes -->
+          <div class="admin-field">
+            <label>🎨 Colour Theme</label>
+            <div class="theme-grid" id="themeGrid"><!-- generated by JS --></div>
+          </div>
+
+        </div>
+
+        <!-- Messages Tab -->
+        <div id="atab-messages" class="atab-content">
+          <div id="admin-messages-list"></div>
+        </div>
+
+        <!-- Gifts Tab -->
+        <div id="atab-gifts" class="atab-content">
+          <div id="admin-gifts-list"></div>
+        </div>
+
+      </div>
+
+      <div class="admin-actions">
+        <button class="admin-reset-btn" onclick="resetAdminData()">🔄 Reset Default</button>
+        <button class="admin-save-btn" onclick="saveAdminData()">💾 Save Changes</button>
+      </div>
+      <div id="adminSaveMsg" class="admin-save-msg">✅ Saved! Page updated.</div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

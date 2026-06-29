@@ -1,0 +1,17 @@
+{
+  "name": "birthday-surprises",
+  "version": "1.0.0",
+  "description": "A beautiful birthday surprise with songs and heartfelt messages",
+  "main": "index.html",
+  "scripts": {
+    "start": "start index.html",
+    "dev": "start index.html"
+  },
+  "keywords": [
+    "birthday",
+    "surprise",
+    "romance"
+  ],
+  "author": "",
+  "license": "ISC"
+}

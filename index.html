@@ -1,227 +1,218 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday 🎉 Meri Jaan</title>
+    <meta name="description" content="A beautiful birthday surprise with songs and heartfelt messages" />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Happy Birthday 🎂</title>
-  <meta name="description" content="A beautiful birthday surprise with songs and heartfelt messages">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
+    <!-- ===== LOADING SCREEN ===== -->
+    <div id="loadingScreen" class="loading-screen">
+      <div class="loading-heart">❤️</div>
+      <p class="loading-text">Loading your surprise...</p>
+    </div>
 
-<body>
+    <!-- ===== MAIN CONTAINER ===== -->
+    <div id="mainContainer" style="display:none">
 
-  <!-- Floating Particles -->
-  <div class="particles" id="particles"></div>
+      <!-- Background effects -->
+      <div class="particles" id="particlesBg"></div>
+      <div class="stars" id="starsBg"></div>
+      <canvas id="fireworksCanvas"></canvas>
 
-  <!-- Main Landing Screen -->
-  <div id="landingScreen" class="screen active">
-    <div class="landing-content">
-      <div class="birthday-cake-anim" id="cakeEmoji">🎂</div>
-      <h1 class="landing-title">Something <span class="highlight">Special</span> For You</h1>
-      <p class="landing-sub" id="landingSub">A little surprise wrapped in love 🎁</p>
-      <div id="countdownDisplay" class="countdown-badge"></div>
-      <button id="startBtn" class="glow-btn" onclick="startSurprise()">
-        <span>Open Your Surprise</span>
-        <div class="btn-sparkle">✨</div>
+      <!-- Music button -->
+      <button id="musicControl" class="music-control" title="Toggle Music">
+        <span class="music-icon">🎵</span>
       </button>
-    </div>
-  </div>
-
-  <!-- Question Screen -->
-  <div id="questionScreen" class="screen">
-    <div class="question-card">
-      <div class="question-emoji">💭</div>
-      <h2 class="question-title">Am I special to you?</h2>
-      <p class="question-sub">Think carefully before you answer... 😏</p>
-      <div class="question-btns">
-        <button class="yes-btn" onclick="yesClicked()">Yes, Always 💖</button>
-        <button id="noBtn" class="no-btn" onmouseover="moveNo()" ontouchstart="moveNo()">Nope 😜</button>
+      <div id="musicPrompt" class="music-prompt" style="display:none">
+        🎵 Click anywhere to start music
       </div>
-    </div>
-  </div>
+      <audio id="bgMusic" loop>
+        <source src="music/ennavale-adi-ennavale.mp3" type="audio/mpeg" />
+        <source src="song.mp3" type="audio/mpeg" />
+      </audio>
 
-  <!-- Main Surprise Screen -->
-  <div id="surpriseScreen" class="screen">
+      <!-- Page indicator dots -->
+      <div class="page-dots" id="pageDots"></div>
 
-    <!-- Header -->
-    <div class="surprise-header">
-      <div class="header-stars">⭐ ✨ 🌟 ✨ ⭐</div>
-      <h1 class="happy-bday-title">Happy Birthday<br><span class="name-highlight" id="bdayName">Divas Patel</span> 🎂</h1>
-      <p class="tagline" id="bdayTagline">"You are the most unplanned, most beautiful thing that ever happened to me 💫"</p>
-      <div class="header-stars">❤️ 🎉 🥳 🎉 ❤️</div>
-    </div>
-
-    <!-- MUSIC PLAYER -->
-    <div class="music-section">
-      <h2 class="section-label">🎵 Our Song</h2>
-      <div class="music-player">
-        <div class="player-art">
-          <div class="vinyl-disc" id="vinylDisc">
-            <div class="vinyl-inner">🎵</div>
-          </div>
-        </div>
-        <div class="player-info">
-          <div class="song-title" id="songTitle">Birthday Song 🎶</div>
-          <div class="song-artist">Just for you, with love ❤️</div>
-          <div class="progress-container">
-            <span id="currentTime">0:00</span>
-            <div class="progress-bar" id="progressBar" onclick="seekAudio(event)">
-              <div class="progress-fill" id="progressFill"></div>
-              <div class="progress-thumb" id="progressThumb"></div>
+      <!-- ======================================================= -->
+      <!-- PAGE 1: PASSWORD                                          -->
+      <!-- ======================================================= -->
+      <div class="page active" id="page1">
+        <div class="page-inner">
+          <div class="card card-password">
+            <div class="lock-icon">🔐</div>
+            <h1 class="password-title">OUR CODE</h1>
+            <p class="password-subtitle">Enter the password to unlock my heart</p>
+            <div class="password-row">
+              <input
+                type="password"
+                id="passwordInput"
+                class="password-input"
+                placeholder="Type secret password..."
+                maxlength="20"
+              />
+              <button id="unlockBtn" class="btn btn-primary">UNLOCK</button>
             </div>
-            <span id="totalTime">0:00</span>
+            <p id="passwordError" class="password-error"></p>
+            <p class="password-hint">💡 Hint: three words, all lowercase</p>
           </div>
-          <div class="player-controls">
-            <button class="ctrl-btn" onclick="rewindAudio()" title="Rewind 10s">⏪</button>
-            <button class="play-pause-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
-            <button class="ctrl-btn" onclick="forwardAudio()" title="Forward 10s">⏩</button>
-          </div>
-          <div class="volume-row">
-            <span>🔈</span>
-            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" oninput="changeVolume(this.value)">
-            <span>🔊</span>
+          <div class="floating-hearts">
+            <span style="left:8%;animation-delay:0s">❤️</span>
+            <span style="left:45%;animation-delay:3s">💕</span>
+            <span style="left:80%;animation-delay:6s">💖</span>
+            <span style="left:25%;animation-delay:1.5s">🌹</span>
+            <span style="left:65%;animation-delay:4.5s">✨</span>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- HEARTFELT MESSAGES -->
-    <div class="messages-section">
-      <h2 class="section-label">💌 Words From My Heart</h2>
-      <div class="messages-grid" id="messagesGrid"></div>
-    </div>
+      <!-- ======================================================= -->
+      <!-- PAGE 2: WILL YOU BE MY FOREVER?                          -->
+      <!-- ======================================================= -->
+      <div class="page" id="page2">
+        <div class="page-inner">
+          <div class="forever-page">
+            <!-- Anime bouquet image -->
+            <div class="forever-img-wrap">
+              <img src="anime_bouquet.png" alt="Bouquet for you" class="forever-img" />
+              <div class="forever-glow"></div>
+            </div>
 
-    <!-- GIFT BOX SECTION -->
-    <div class="gifts-section">
-      <h2 class="section-label">🎁 Surprise Gifts</h2>
-      <div class="gifts-row" id="giftsRow"></div>
-    </div>
+            <!-- Question -->
+            <div class="forever-content">
+              <p class="forever-sub">A question from my heart...</p>
+              <h1 class="forever-question">Will you be my forever? 💍</h1>
 
-    <!-- FOOTER -->
-    <div class="footer-section">
-      <div class="heart-float">❤️</div>
-      <p class="footer-msg" id="footerMsg">Made with infinite something, just for you 🥰</p>
-      <button class="confetti-btn" onclick="burstConfetti()">🎉 Celebrate Again!</button>
-    </div>
-
-  </div>
-
-  <audio id="bgMusic" preload="auto">
-    <source src="https://www.chosic.com/wp-content/uploads/2021/04/Happy-Birthday-to-You-Instrumental.mp3" type="audio/mpeg">
-  </audio>
-
-  <!-- ═══════════════════════════════════════
-       KEY PROMPT (appears after 5 cake clicks)
-       ═══════════════════════════════════════ -->
-  <div id="keyPromptOverlay" class="key-overlay">
-    <div class="key-box" id="keyBox">
-      <div class="key-icon">🔑</div>
-      <h3 class="key-title">Enter Access Key</h3>
-      <p class="key-sub">Admin access only</p>
-      <input type="password" id="keyInput" class="key-input" placeholder="••••••••" maxlength="20"
-        oninput="clearKeyError()" onkeydown="if(event.key==='Enter') checkKey()">
-      <div id="keyError" class="key-error"></div>
-      <div class="key-btns">
-        <button class="key-cancel-btn" onclick="closeKeyPrompt()">Cancel</button>
-        <button class="key-submit-btn" onclick="checkKey()">Unlock →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════
-       ADMIN PANEL (Hidden — 5 cake clicks)
-       ═══════════════════════════════════════ -->
-  <div id="adminOverlay" class="admin-overlay">
-    <div class="admin-panel">
-
-      <div class="admin-header">
-        <div class="admin-logo">🔐 Admin Panel</div>
-        <button class="admin-close-btn" onclick="closeAdmin()">✕</button>
-      </div>
-
-      <div class="admin-tabs">
-        <button class="atab active" id="tab-btn-general" onclick="switchTab(this,'general')">⚙️ General</button>
-        <button class="atab" id="tab-btn-messages" onclick="switchTab(this,'messages')">💌 Messages</button>
-        <button class="atab" id="tab-btn-gifts" onclick="switchTab(this,'gifts')">🎁 Gifts</button>
-      </div>
-
-      <div class="admin-content">
-
-        <!-- General Tab -->
-        <div id="atab-general" class="atab-content active">
-          <div class="admin-field">
-            <label>🎂 Birthday Person's Name</label>
-            <input type="text" id="a-name" placeholder="e.g. Divas Patel">
-          </div>
-          <div class="admin-field">
-            <label>🎁 Landing Subtitle</label>
-            <input type="text" id="a-landing-sub">
-          </div>
-          <div class="admin-field">
-            <label>💬 Tagline / Quote</label>
-            <textarea id="a-tagline" rows="3"></textarea>
-          </div>
-          <div class="admin-field">
-            <label>📅 Countdown Date (e.g. April 1, 2026)</label>
-            <input type="text" id="a-date">
-          </div>
-          <div class="admin-field">
-            <label>🎵 Song Title</label>
-            <input type="text" id="a-song-title">
-          </div>
-          <div class="admin-field">
-            <label>❤️ Footer Message</label>
-            <input type="text" id="a-footer-msg">
-          </div>
-
-          <!-- MP3 Upload -->
-          <div class="admin-field">
-            <label>🎵 Upload Song (MP3)</label>
-            <div class="song-upload-wrap">
-              <input type="file" id="a-song-file" accept="audio/*" style="display:none"
-                onchange="handleSongUpload(this.files[0])">
-              <div class="song-upload-box" onclick="document.getElementById('a-song-file').click()">
-                <span class="sup-icon">🎵</span>
-                <span id="songUploadStatus">Click to upload MP3 file</span>
+              <div class="question-btns" id="qBtns">
+                <button id="yesBtn" class="btn btn-yes">❤️ Yes</button>
+                <button id="noBtn" class="btn btn-no">No 💔</button>
               </div>
-              <button class="song-remove-btn" id="songRemoveBtn" onclick="removeSong()" style="display:none">🗑 Remove</button>
+
+              <div id="yesResponse" class="yes-response" style="display:none">
+                <p class="yes-text">I knew it. I always knew it. ❤️</p>
+                <button id="yesNextBtn" class="btn btn-primary">Continue ➜</button>
+              </div>
+
+              <p class="no-hint">*The "No" button keeps running away 😉</p>
             </div>
           </div>
+        </div>
+      </div>
 
-          <!-- Colour Themes -->
-          <div class="admin-field">
-            <label>🎨 Colour Theme</label>
-            <div class="theme-grid" id="themeGrid"><!-- generated by JS --></div>
+      <!-- ======================================================= -->
+      <!-- PAGE 3: LONG DISTANCE                                    -->
+      <!-- ======================================================= -->
+      <div class="page" id="page3">
+        <div class="page-inner page-inner-distance">
+          <!-- Distance image -->
+          <div class="distance-img-wrap">
+            <img src="images/distance.jpg" alt="China to Tamil Nadu — One Heart" class="distance-img" />
+            <div class="distance-img-overlay"></div>
           </div>
 
+          <!-- Message below image -->
+          <div class="distance-content card">
+            <h2 class="distance-title">🗺️ Two Places, One Heart</h2>
+            <p class="distance-msg">
+              China 🇨🇳 to Tamil Nadu 🇮🇳 — miles between us, but never between our hearts.
+              Every day I count down to the moment I can hold you again. 🥺
+            </p>
+            <p class="distance-quote">"Distance means so little when someone means so much ❤️"</p>
+            <button id="continueBtn3" class="btn btn-primary">Continue ➜</button>
+          </div>
         </div>
-
-        <!-- Messages Tab -->
-        <div id="atab-messages" class="atab-content">
-          <div id="admin-messages-list"></div>
-        </div>
-
-        <!-- Gifts Tab -->
-        <div id="atab-gifts" class="atab-content">
-          <div id="admin-gifts-list"></div>
-        </div>
-
       </div>
 
-      <div class="admin-actions">
-        <button class="admin-reset-btn" onclick="resetAdminData()">🔄 Reset Default</button>
-        <button class="admin-save-btn" onclick="saveAdminData()">💾 Save Changes</button>
+      <!-- ======================================================= -->
+      <!-- PAGE 4: 3 SURPRISE GIFTS                                 -->
+      <!-- ======================================================= -->
+      <div class="page" id="page4">
+        <div class="page-inner">
+          <div class="gifts-page">
+            <h1 class="gifts-title">🎁 Three Surprises for You</h1>
+            <p class="gifts-subtitle">Tap each gift box to reveal your surprise 💕</p>
+
+            <div class="gift-boxes">
+
+              <!-- GIFT 1 -->
+              <div class="gift-box" id="gift1">
+                <div class="gift-front">
+                  <span class="gift-emoji">🎁</span>
+                  <span class="gift-tap">Tap to open</span>
+                </div>
+                <div class="gift-back">
+                  <img src="images/surprise1_new.png" alt="Gift 1" class="gift-image" />
+                  <p class="gift-caption">En birthday annaiku nee potta efforts aprm nee pesuna call la therinchu nee ena evvlo love pannirukane enaku oru hint kuduthurukalam naanum enalaa mudicha alavuku ethavathu pannirupe 😅 serii vidu atha itha solli enakum butterfly moments ah vara vachitaaa 🫶🏽😁</p>
+                </div>
+              </div>
+
+              <!-- GIFT 2 -->
+              <div class="gift-box" id="gift2">
+                <div class="gift-front">
+                  <span class="gift-emoji">🎀</span>
+                  <span class="gift-tap">Tap to open</span>
+                </div>
+                <div class="gift-back">
+                  <img src="images/surprise2.png" alt="Gift 2" class="gift-image" />
+                  <p class="gift-caption">Sujiiiii itha naa sollakoodathu irrunthaalum solre 😅 ena nee romba special ah feel panna vachitaa. Enaku ipd oru love kedaikum ne naa nenachiikooda paakala athum romba pakkathulaaye irrunthurukaa "You are the best gift I have ever gotten ♥️."</p>
+                </div>
+              </div>
+
+              <!-- GIFT 3 -->
+              <div class="gift-box" id="gift3">
+                <div class="gift-front">
+                  <span class="gift-emoji">🎊</span>
+                  <span class="gift-tap">Tap to open</span>
+                </div>
+                <div class="gift-back">
+                  <img src="images/surprise3.jpg" alt="Gift 3" class="gift-image" />
+                  <p class="gift-caption">Enaku ipoo ena feel aaguthune intha wish la full ah solla mudiyaathu athaan oru song mention pannure 😵‍💫 "Ennavale adi ennavale" from kadhalan ♥️ movie.</p>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="gifts-progress" id="giftsProgress">
+              <p>Open all 3 gifts to continue 🎁</p>
+            </div>
+
+            <button id="continueBtn4" class="btn btn-primary" style="display:none">
+              Continue ➜
+            </button>
+          </div>
+        </div>
       </div>
-      <div id="adminSaveMsg" class="admin-save-msg">✅ Saved! Page updated.</div>
 
-    </div>
-  </div>
+      <!-- ======================================================= -->
+      <!-- PAGE 5: THE END                                          -->
+      <!-- ======================================================= -->
+      <div class="page" id="page5">
+        <div class="page-inner">
+          <div class="end-page">
+            <div class="end-confetti-top">💖 💕 ✨ 💗 🌟</div>
+            <h1 class="end-title">Forever with you</h1>
+            <p class="end-subtitle">like the stars that never stop shining ✨</p>
 
-  <script src="script.js"></script>
-</body>
+            <div class="end-photo-wrap">
+              <img src="images/lastpage_new.png" alt="Us ❤️" class="end-photo" />
+              <div class="end-photo-glow"></div>
+            </div>
 
+            <p class="end-msg">Happy Birthday Meri Jaan 🎂<br/>Today, tomorrow & always. ❤️</p>
+            <div class="end-confetti-btm">🌙 ⭐ 🌙 ⭐ 🌙</div>
+
+            <button id="restartBtn" class="btn btn-primary">🔄 Restart</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#mainContainer -->
+
+    <script src="js/script.js?v=2"></script>
+  </body>
 </html>
